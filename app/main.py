@@ -1,13 +1,16 @@
 from fastapi import FastAPI  ## step-1 lIne(1-16)
-from app.db import SessionLocal
+from app.database.session import engine
+from app.database.base import Base
+from app.database.session import SessionLocal
 
 
 app=FastAPI(
     title ="Electronic Ecommerce Project",
     description="Backend API for an electronics e-commerce platform",
     version="1.0.0"
-
 )
+
+Base.metadata.create_all(bind=engine)
 
 @app.get("/")
 def home():

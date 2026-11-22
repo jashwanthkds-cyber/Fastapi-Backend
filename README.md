@@ -26,3 +26,223 @@ Then:
         and install pydantic_settings
         And line(1-10).
         In the session  import settings from config.
+
+Then:
+        create the base and in database folder.
+        And  add the DeclareBase form sqlalchemy.orm
+        line(1-6)
+        And create the users folder in Moundels and models.py for users Line(1-15)
+
+Then:    
+        create in the database directory create model_registery.py (line1-3) define the model
+        That we need to import model_registery.py into the main.py  refer main incude it main (from app.database.model_regiestry import *
+        from app.database.session import engine
+        from app.database.base import Base
+                                         )
+
+        We create the the  userModel
+Then: Building the UserReprository
+       Now Create the user Repository
+       Basically the Repo are  like You can find it 
+       based some of the details like email ,phone number from the customers
+
+       In the  Modeles create the file in Repositery.py
+       we need to create the this class under it
+
+       class UserRepository:
+    def __init__(self,db:Session) ->None:
+        self.db=db
+
+    def get_all(self) -> list[User]:
+        statement=select(User).order_by(User.id)
+
+        return self.db.scalars(statement).all()
+
+    def get_by_id(self, used_id:int) ->User|None:
+        return self.db.get(User,user_id)
+
+    def get_by_email(self, email:str)->User|None:
+        statement=select(User).where(User.email==email)
+        return self.db.scalars(statement).one_or_none()
+
+    def create(self,user:User)-> None:
+        self.db.add(user)
+        self.db.commit()
+        self.db.rufresh(user)
+        return user
+    
+    def update(self, user:User)-> None:
+        self.db.commit()
+        self.db.refresh(user)
+        return user
+    
+    def delete(self,user:User)-> None:
+        self.db.delete(user)
+        self.db.commit()
+
+
+Then : Building the AuthService
+
+      create auth folder in module and 
+      create auth/schema.py/services.py
+
+      In services 
+      from sqlalchemy.orm import Session
+from app.Moudels.users.repository import UserRepository
+from fastapi import HTTPException,status
+class AuthService:
+    def __init__(self,db:Session):
+        self.user_repository=UserRepository(db)
+    ## Payload as given by the  client
+
+    def register(self, Payload:RegisterRequest)-> dict:
+        existing_user=self.user_repository.get_by_email(Payload.email)
+
+        if existing_user is not None:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="User with email already exists."
+
+            )
+        
+        Before do things above we need to create the in moudels/auth/schema u need create a 
+        RegisterRequest and LoginRequest 
+
+        After we need to import schmeas 
+         
+         
+
+        And u need create role for this u need create moudel/users/schmea.py
+          
+       from enum import Enum
+
+       class UserRole(str, Enum):
+         ADMIN="admin"
+         CUSTOMER="customer"
+
+       define the role in the  services.py
+
+
+       user=User(
+            full_name=Payload.full_name,
+            email=Payload.email,
+            password_has="",
+            is_active=True,
+            role=UserRole.CUSTOMER.value
+        )
+
+        db.user=self.user_repository.create(user)
+        return db_user
+
+
+        we need creae tokes access so fo for the schema.py in users
+
+        class UserBase():
+    full_name: str
+    email: str
+
+class UserRead(UserBase):
+    id: int
+    is_active: bool
+    role: UserBase
+
+
+    class config:
+        from_arrtibutes=True
+
+
+     and we need convert our data into dict
+      def dump_user(self,user:User) -> dict:
+        return UserRead.model_validation(user).model_dump()
+
+      db.user=self.user_repository.create(user)
+        create_user=self.__dump_user(db_user)
+
+
+        ## we need to create a token
+        return {
+            "access_token": "",
+            "user":create_user
+        }
+
+Then:  We need create hash the passwornd and create tokenn
+       In the core/security.py
+       we wrote code
+
+
+       from pwdlib import PasswordHash
+
+     password_hash=PasswordHash.recommended()
+
+
+    def hash_password(Password:str)-> str:
+    return password_hash(Password)
+
+    def verify_password(password: str ,hash_password: str)-> bool:
+    return password_hash.verify(password,hash_password)
+
+    after creating this one above we define hash_password=hash_password(payload.hash_password)
+
+    for creating a token we need install pyjwt 
+    go for the app.core.security.py
+     create
+
+     
+    from pwdlib import PasswordHash
+import jwt
+from datetime import datetime,timedelta,timezone
+from app.core.config import settings
+from fastapi import HTTPException,status
+
+password_hash=PasswordHash.recommended()
+
+
+def hash_password(Password:str)-> str:
+    return password_hash(Password)
+
+def verify_password(password: str ,hash_password: str)-> bool:
+    return password_hash.verify(password,hash_password)
+
+def create_access_token(subject: str ,role: str)-> str:
+
+    expires_at= datetime.now(timezone.utc) + timedelta(minutes=60)
+
+
+    Payload(
+        "sub": subject,
+        "role":role,
+        "exp": expires_at
+    )
+    token=jwt.encode(
+        payload,
+        settings.SECRET_KEY
+        algorithm=settings.ALGORITHM
+
+
+    )
+    return token
+
+
+def decode_access_token(token:str)-> dict:
+   try:
+    payload=jwt.decode(token,settings.SECRET_KEY,algorithms=[settings.ALGORITHMc])
+
+    except:jwt.ExpiredSignature as exc:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Token expired"
+
+        )
+    except jwt.InvalidTokenError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid token"
+        )
+    
+Then :  
+       Go for the service create the login method
+
+
+
+
+
