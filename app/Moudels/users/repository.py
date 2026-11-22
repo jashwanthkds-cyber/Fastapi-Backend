@@ -20,7 +20,7 @@ class UserRepository:
     def create(self,user:User)-> None:
         self.db.add(user)
         self.db.commit()
-        self.db.rufresh(user)
+        self.db.refresh(user)
         return user
     
     def update(self, user:User)-> None:

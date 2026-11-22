@@ -2,7 +2,7 @@ from fastapi import FastAPI  ## step-1 lIne(1-16)
 from app.database.session import engine
 from app.database.base import Base
 from app.database.session import SessionLocal
-
+from app.Api.router import api_router
 
 app=FastAPI(
     title ="Electronic Ecommerce Project",
@@ -17,3 +17,5 @@ def home():
     return{
         "message":"Welcome to the Electronic Ecommerce Project API"
     }
+
+app.include_router(api_router,prefix="/api/v1")

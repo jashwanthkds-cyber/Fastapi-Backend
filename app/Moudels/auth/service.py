@@ -5,12 +5,13 @@ from  app.Moudels.auth.schema import  RegisterRequest,LoginRequest
 from app.Moudels.users.model import User
 from app.Moudels.users.schema import UserRole,UserRead
 from app.core.security import hash_password,create_access_token,verify_password
+
 class AuthService:
     def __init__(self,db:Session):
         self.user_repository=UserRepository(db)
 
     def dump_user(self,user:User) -> dict:
-        return UserRead.model_validation(user).model_dump()
+        return UserRead.model_validate(user).model_dump()
 
 
     ## Payload as given by the  client
@@ -33,10 +34,8 @@ class AuthService:
             role=UserRole.CUSTOMER.value
         )
 
-        db.user=self.user_repository.create(user)
-        create_user=self.__dump_user(db_user)
-
-        
+        db_user=self.user_repository.create(user)
+        created_user=self.dump_user(db_user)
 
 
         ## we need to create a token
@@ -45,8 +44,8 @@ class AuthService:
             db_user.role
         )
         return {
-            "access_token": "",
-            "user":create_user
+            "access_token": access_token,
+            "user": created_user
         }
         
     def login(self,payload:LoginRequest)-> dict:
@@ -57,15 +56,16 @@ class AuthService:
                 detail="Invalid email or password"
             )
 
-        if not verify_password(payload.password,user.hash_password):
+        if not verify_password(payload.password,user.password_hash):
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="Invalid email or password"
             )
-        access_token=create_access_token(str(user_id),user.role)
+        access_token=create_access_token(str(user.id),user.role)
 
+        created_user=self.dump_user(user)
 
         return{
             "access_token":access_token,
-            "User": created_user
+            "user": created_user
         }

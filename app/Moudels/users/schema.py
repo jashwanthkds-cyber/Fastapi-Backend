@@ -1,5 +1,5 @@
 from enum import Enum
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 class UserRole(str, Enum):
     ADMIN="admin"
@@ -13,8 +13,6 @@ class UserBase(BaseModel):
 class UserRead(UserBase):
     id: int
     is_active: bool
-    role: UserBase
+    role: str
 
-
-    class config:
-        from_arrtibutes=True
+    model_config = ConfigDict(from_attributes=True)

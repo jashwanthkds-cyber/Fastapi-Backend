@@ -239,8 +239,59 @@ def decode_access_token(token:str)-> dict:
             detail="Invalid token"
         )
     
-Then :  
-       Go for the service create the login method
+Step-3: create router method
+       Moudel/auth/router.py
+       
+       from fastapi import APIRouter,Depends,HTTPException,status
+from app.Moudels.auth.schemas import RegisterRequest ,LoginRequest
+from sqlalchemy.orm import Session
+from app.common.dependencies import get_db
+from app.Moudels.auth.service import AuthService
+
+router=APIRouter()
+
+@router.post("/register",status_code=status.HTTP_201_CREATED,response_model= dict)
+def register(Payload:RegisterRequest,db:Session=Depends(get_db))-> dict:
+
+    service=AuthService(db)
+    respone=service.register(Payload)
+
+
+@router.post("/Login",status_code=status.HTTP_201_CREATED,response_model= LoginRequest)
+def register(Payload:LoginRequest,db:Session=Depends(get_db))-> dict:
+
+    service=AuthService(db)
+    respone=service.login(Payload)
+
+After this method:
+       create directory
+       app/api/routers.py
+
+    from fastapi import APIRouter
+from app.Moudels.auth.router import router as auth_router
+
+api_router=APIRouter()
+
+api_router.include_router(auth_router,prefix="/auth",tags=["Auth"])
+
+and added to the main.py 
+app.include_router(api_router,prefix="/api/v1")
+
+
+STEP-4
+Building the Userservice 
+Means that:
+Usermanagement services:
+list of users 
+guest user 
+current user
+update user
+delete user and more
+and define the user role admin or customer
+In Moudel/users/user.py
+
+
+
 
 
 
