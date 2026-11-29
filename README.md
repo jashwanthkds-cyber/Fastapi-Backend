@@ -288,7 +288,53 @@ current user
 update user
 delete user and more
 and define the user role admin or customer
-In Moudel/users/user.py
+In Moudel/users/service.py
+
+
+
+from sqlalchemy.orm import Session
+from app.Moudels.users.repository import UserRepository
+from app.Moudels.users.model import User
+from fastapi import HTTPException,status
+class UserService:
+    def __init__(self,db:Session):
+        self.repository=UserRepository(db)
+
+
+    def _dump_user(self,user:User) -> dict:
+        return UserRead.model_validate(user).model_dump()
+
+    def list_users(self)-> list[UserRead]:
+        users=self.repository.get_all()
+        result=[self._dump_user(user) for user in users]
+        return result
+
+    def get_user(self,user_id:int)->UserRead:
+        user=self.repository.get_by_id
+        if user is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="User not found"
+            )
+
+    def get_current_user(self,user:User)-> UserRead:
+        return self._dump_user(user)
+
+
+
+    Afer that go for the Moudel/user/schmea.py 
+    and create the user Update
+    define in the service .py
+
+    theen follow serivce.py and Router.py is like a CRUD Operation like that
+Next: Go for the service.py
+call ensure_admin_user in the main.py
+
+see that we are using the ensume admin that for the for a access of list users and delete of users for the admin only  so we are entered
+ Refe router.py
+ 
+
+
 
 
 

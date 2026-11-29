@@ -2,8 +2,8 @@ from fastapi import FastAPI  ## step-1 lIne(1-16)
 from app.database.session import engine
 from app.database.base import Base
 from app.database.session import SessionLocal
-from app.Api.router import api_router
-
+from app.Api.router import api_router,auth_router
+from app.Moudels.users.service import UserService
 app=FastAPI(
     title ="Electronic Ecommerce Project",
     description="Backend API for an electronics e-commerce platform",
@@ -11,6 +11,8 @@ app=FastAPI(
 )
 
 Base.metadata.create_all(bind=engine)
+db=SessionLocal()
+UserService(db).ensure_admin_user()
 
 @app.get("/")
 def home():

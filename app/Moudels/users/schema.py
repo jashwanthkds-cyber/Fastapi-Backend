@@ -16,3 +16,8 @@ class UserRead(UserBase):
     role: str
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class UserUpdate(BaseModel):
+    full_name: str| None =None
+   
