@@ -332,9 +332,70 @@ call ensure_admin_user in the main.py
 
 see that we are using the ensume admin that for the for a access of list users and delete of users for the admin only  so we are entered
  Refe router.py
- 
 
 
+step-5 We are going to Create the Category Model:
+Now create in app/Moudels/category
+1. Creating the Category database model:
+create Model.py
+
+from app.database.base import Base
+from sqlalchemy.orm import MappedColumn,Mapped
+from sqlalchemy import Integer,Boolean,String,ForeignKey,DateTime,func
+from datetime import datetime
+
+## paraent_id is user for associsted with categoriess we can change or create or edit using parent id.
+class Category(Base):
+    __tablename__="Categories"
+    id:Mapped[int]=MappedColumn(Integer,primary_key=True),
+    name:Mapped[String]=MappedColumn(String(100), nullable=False,unique=True)
+    paraent_id:Mapped[int|None]=MappedColumn(
+        ForeginKey("categories.id"),
+        nullable=True,
+        default=None
+    )
+    is_active:Mapped(bool)=MappedColumn(Boolean,default=True,nullable=False)
+    created_at:Mapped[datatime]=MappedColumn(
+        Datetime(timezone),
+        nullable=False,
+        server_default=func.now(),
+        onupdate=fun.now()
+    )
+2. Create the Category repository
+create app/Moudels/category/ repository.py
+from sqlalchemy.orm import Session
+from sqlalchemy import Select
+from app.Moudels.category import Category
+
+class CategoryRepository:
+    def __init__(self,db:Session)-> None:
+        self.db=db
+
+    def get_all(self)-> list[Category]:
+        statement=Select(Category).order_by(Category.id)
+        return self.db.scalars(statement).all()
+
+    def get_by_id(self,category_id:int) -> Category|None:
+        return self.db.get(Category,category_id)
+    
+    def create(self,category:Category)-> Category:
+        self.db.add(category)
+        self.db.commit()
+        self.db.refresh(category)
+        return category
+
+    def update(self,category) -> Category:
+        self.db.commit()
+        self.db.refresh(category)
+        return category
+    
+    def delete(self,category:Category)-> None:
+        self.db.delete(category)
+        self.db.commit()
+
+3.Creating the category service
+  Before categoryservice we need to create the schema
+  so create app.Moudels.category.schemas.py
 
 
 
