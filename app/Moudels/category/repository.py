@@ -1,6 +1,7 @@
 from sqlalchemy.orm import Session
 from sqlalchemy import Select
-from app.Moudels.category import Category
+from app.Moudels.category.model import Category
+
 
 class CategoryRepository:
     def __init__(self,db:Session)-> None:
@@ -18,6 +19,7 @@ class CategoryRepository:
         self.db.commit()
         self.db.refresh(category)
         return category
+    
 
     def update(self,category) -> Category:
         self.db.commit()

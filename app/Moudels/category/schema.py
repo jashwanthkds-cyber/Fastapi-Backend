@@ -1,18 +1,17 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 class CategoryBase(BaseModel):
      name: str
-     paraent_id: int
+     parent_id: int | None = None
 
 class CategoryCreate(CategoryBase):
     pass
 
 class CategoryUpdate(BaseModel):
-    name: str |None
-    paraent_id: int |None
+    name: str | None = None
+    parent_id: int | None = None
 
 
 class CategoryRead(CategoryBase):
     id:int
-    class config:
-        from_attributes=True
+    model_config = ConfigDict(from_attributes=True)
